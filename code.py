@@ -25,10 +25,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ================== КОНФИГ ==================
-BOT_TOKEN = os.getenv("BOT_TOKEN", "8512964138:AAEF3DSFqDgPC5RRcXfCDpwWNNCULqbAMHk")
-SHODAN_KEY = os.getenv("SHODAN_KEY", "7DPqhYXmbs2as5Bf6GQko3XnL6FiRE0B")
-ACCESS_KEY = "5643-8080-2473-4128"
+#Чтобы код работал, вставьте в пустые места свои значения
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+SHODAN_KEY = os.getenv("SHODAN_KEY", "")
+ACCESS_KEY = "  "
 
 NMAP_PATH = r"C:\Program Files (x86)\Nmap\nmap.exe"  # Windows
 # NMAP_PATH = "nmap"  # Linux/Mac
@@ -37,7 +37,7 @@ logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
-# ================== БАЗА ДАННЫХ ==================
+
 conn = sqlite3.connect('scanner.db', check_same_thread=False)
 cursor = conn.cursor()
 
@@ -67,14 +67,14 @@ def load_authorized_users():
 
 AUTHORIZED_USERS = load_authorized_users()
 
-# ================== FSM СОСТОЯНИЯ ==================
+
 class ScanStates(StatesGroup):
     waiting_nmap = State()
     waiting_shodan = State()
     waiting_sniff_target = State()
     waiting_sniff_duration = State()
 
-# ================== АВТОРИЗАЦИЯ ==================
+
 def check_authorized(user_id: int) -> bool:
     return user_id in AUTHORIZED_USERS
 
@@ -86,7 +86,7 @@ def add_authorized_user(user_id: int, username: str):
     conn.commit()
     AUTHORIZED_USERS.add(user_id)
 
-# ================== 📊 EXCEL EXPORT ==================
+
 async def export_scans_to_excel(user_id: int) -> tuple[str, str]:
     """Создает Excel файл с историей сканирований"""
     cursor.execute("""
@@ -130,7 +130,7 @@ async def export_scans_to_excel(user_id: int) -> tuple[str, str]:
         
         return filename, f"scans_user_{user_id}_{int(time.time())}.xlsx"
 
-# ================== NMAP ==================
+
 def nmap_scan(target: str) -> str:
     try:
         nmap_args = [
@@ -200,7 +200,7 @@ def analyze_nmap_output(output: str) -> str:
         return f"```\n🚨 НАЙДЕНО УЯЗВИМОСТЕЙ ({len(findings)}):\n" + "\n".join(findings) + "\n```"
     return "✅ Критичных уязвимостей не найдено\n💡 NSE работает корректно!"
 
-# ================== SHODAN ==================
+
 def shodan_scan(target: str) -> str:
     try:
         if not SHODAN_KEY or SHODAN_KEY == "YOUR_SHODAN_KEY":
@@ -243,7 +243,7 @@ def shodan_scan(target: str) -> str:
     except Exception as e:
         return f"❌ Shodan: {e}"
 
-# ================== SNIFF ==================
+
 def sniff_scan(target: str, duration: int) -> str:
     try:
         packets = sniff(timeout=duration, count=150, store=1)
@@ -284,7 +284,6 @@ def sniff_scan(target: str, duration: int) -> str:
     except Exception as e:
         return f"❌ Sniff: {e}"
 
-# ================== КЛАВИАТУРЫ ==================
 def main_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -444,7 +443,6 @@ async def back_to_menu(callback: CallbackQuery):
     )
     await callback.answer()
 
-# ================== SCAN ХЕНДЛЕРЫ ==================
 @dp.message(ScanStates.waiting_nmap)
 async def handle_nmap(message: Message, state: FSMContext):
     if not check_authorized(message.from_user.id):
@@ -549,7 +547,6 @@ async def sniff_duration(message: Message, state: FSMContext):
         await message.answer(f"❌ Ошибка: {e}")
         await state.clear()
 
-# ================== ЗАПУСК ==================
 async def main():
     print("🚀 СКАНЕР ПРОТОКОЛОВ v2.2 + EXCEL EXPORT")
     print(f"📊 Авторизованных: {len(AUTHORIZED_USERS)}")
