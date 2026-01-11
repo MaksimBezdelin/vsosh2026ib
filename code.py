@@ -37,7 +37,6 @@ logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
-
 conn = sqlite3.connect('scanner.db', check_same_thread=False)
 cursor = conn.cursor()
 
@@ -67,13 +66,11 @@ def load_authorized_users():
 
 AUTHORIZED_USERS = load_authorized_users()
 
-
 class ScanStates(StatesGroup):
     waiting_nmap = State()
     waiting_shodan = State()
     waiting_sniff_target = State()
     waiting_sniff_duration = State()
-
 
 def check_authorized(user_id: int) -> bool:
     return user_id in AUTHORIZED_USERS
@@ -85,7 +82,6 @@ def add_authorized_user(user_id: int, username: str):
     )
     conn.commit()
     AUTHORIZED_USERS.add(user_id)
-
 
 async def export_scans_to_excel(user_id: int) -> tuple[str, str]:
     """Создает Excel файл с историей сканирований"""
@@ -129,7 +125,6 @@ async def export_scans_to_excel(user_id: int) -> tuple[str, str]:
                 worksheet.column_dimensions[column_letter].width = adjusted_width
         
         return filename, f"scans_user_{user_id}_{int(time.time())}.xlsx"
-
 
 def nmap_scan(target: str) -> str:
     try:
@@ -200,7 +195,6 @@ def analyze_nmap_output(output: str) -> str:
         return f"```\n🚨 НАЙДЕНО УЯЗВИМОСТЕЙ ({len(findings)}):\n" + "\n".join(findings) + "\n```"
     return "✅ Критичных уязвимостей не найдено\n💡 NSE работает корректно!"
 
-
 def shodan_scan(target: str) -> str:
     try:
         if not SHODAN_KEY or SHODAN_KEY == "YOUR_SHODAN_KEY":
@@ -243,7 +237,6 @@ def shodan_scan(target: str) -> str:
     except Exception as e:
         return f"❌ Shodan: {e}"
 
-
 def sniff_scan(target: str, duration: int) -> str:
     try:
         packets = sniff(timeout=duration, count=150, store=1)
@@ -284,6 +277,7 @@ def sniff_scan(target: str, duration: int) -> str:
     except Exception as e:
         return f"❌ Sniff: {e}"
 
+# ================== КЛАВИАТУРЫ ==================
 def main_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -300,7 +294,6 @@ def history_keyboard() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="🔙 Назад", callback_data="back_to_menu")]
     ])
 
-# ================== ХЕНДЛЕРЫ ==================
 @dp.message(Command("start"))
 async def start_handler(message: Message):
     user_id = message.from_user.id
@@ -314,7 +307,7 @@ async def start_handler(message: Message):
         )
     else:
         await message.answer(
-            f"🔥 **СКАНЕР ПРОТОКОЛОВ** 🔥\n\n🔐 **Ключ:** `{ACCESS_KEY}`\n\n💡 @MaxBezdelin",
+            f"🔥 **СКАНЕР ПРОТОКОЛОВ** 🔥\n\n🔐 **Ключ:** ` формата 0000-0000-0000-0000`\n\n💡 Получить можно у @MaxBezdelin",
             parse_mode="Markdown"
         )
 
